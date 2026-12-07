@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بازل ذكرياتنا • وفاء & يوسف (Yoyie)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500;1,700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --royal: #1d3f8a;
+      --royal-deep: #122759;
+      --royal-soft: #eef3fc;
+      --rose: #e06d8c;
+      --rose-deep: #b83b5e;
+      --rose-soft: #fff0f4;
+      --cream: #fcfaf7;
+      --ink: #1b2232;
+      --muted: #5a6478;
+      --border: rgba(29, 63, 138, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Cairo', sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(224, 109, 140, 0.16), transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(29, 63, 138, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(247, 214, 224, 0.45), transparent 50%),
+        var(--cream);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .font-english-italic {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+    }
+
+    /* Ambient floating hearts & sparkles */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floating-ambient {
+      position: absolute;
+      bottom: -36px;
+      opacity: 0;
+      user-select: none;
+      animation: ambientRise linear infinite;
+    }
+
+    @keyframes ambientRise {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.85);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.65;
+      }
+      80% {
+        opacity: 0.45;
+      }
+      100% {
+        transform: translateY(-108vh) translateX(18px) rotate(16deg) scale(1.08);
+        opacity: 0;
+      }
+    }
+
+    /* Celebration burst particles */
+    .celebration-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 60;
+    }
+
+    .burst-particle {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      pointer-events: none;
+      animation: burstOut var(--dur, 1.5s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstOut {
+      0% {
+        transform: translate(-50%, -50%) translate(0, 0) scale(0.4) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -50%) translate(var(--tx, 0px), var(--ty, -120px)) scale(var(--sc, 1.3)) rotate(var(--rot, 25deg));
+        opacity: 0;
+      }
+    }
+
+    /* Main glass card styling */
+    .glass-surface {
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 46px rgba(18, 39, 89, 0.11);
+    }
+
+    /* Puzzle Board Container */
+    .board-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 440px;
+      margin: 0 auto;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #f4f7fd;
+      border: 2px solid rgba(29, 63, 138, 0.2);
+      box-shadow: inset 0 2px 10px rgba(18, 39, 89, 0.08), 0 14px 30px rgba(18, 39, 89, 0.12);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .puzzle-grid {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+    }
+
+    .puzzle-slot {
+      position: relative;
+      border: 1px dashed rgba(29, 63, 138, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
+
+    .puzzle-piece {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      transition: transform 0.18s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      z-index: 2;
+    }
+
+    .puzzle-piece:active {
+      cursor: grabbing;
+      transform: scale(1.04);
+      z-index: 15;
+    }
+
+    .puzzle-piece.selected {
+      outline: 3px solid var(--rose);
+      outline-offset: -2px;
+      border-radius: 12px;
+      transform: scale(1.03);
+      z-index: 12;
+      box-shadow: 0 10px 22px rgba(224, 109, 140, 0.35);
+    }
+
+    .puzzle-piece.drag-over {
+      outline: 3px dashed var(--royal);
+      outline-offset: -3px;
+      border-radius: 12px;
+      background: rgba(29, 63, 138, 0.08);
+    }
+
+    .puzzle-piece.locked {
+      box-shadow: inset 0 0 0 2px rgba(34, 197, 94, 0.55);
+      border-radius: 10px;
+    }
+
+    .puzzle-piece canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    @keyframes snapPulse {
+      0% { transform: scale(1.07); }
+      60% { transform: scale(0.97); }
+      100% { transform: scale(1); }
+    }
+
+    .snap-anim {
+      animation: snapPulse 0.32s ease;
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-enter {
+      animation: modalPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="py-5 px-3 sm:px-6">
+  <!-- Ambient Floating Hearts & Sparkles -->
+  <div id="ambientLayer" class="ambient-layer" aria-hidden="true"></div>
+
+  <!-- Celebratory Burst Layer -->
+  <div id="celebrationLayer" class="celebration-layer" aria-hidden="true"></div>
+
+  <div class="relative z-10 max-w-xl mx-auto space-y-4">
+    <!-- Top Brand & Greeting Banner -->
+    <header class="glass-surface rounded-3xl p-5 sm:p-6 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#fff0f4] text-[#b83b5e] text-xs sm:text-sm font-bold mb-2">
+        <span>🧩</span>
+        <span>لعبة بازل ثنائية • وفاء &amp; يوسف</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-[#122759] leading-snug">
+        لنركّب صورتنا معاً يا يوسف
+      </h1>
+
+      <div class="font-english-italic text-lg sm:text-xl font-bold text-[#c9476c] mt-1" dir="ltr">
+        My little men yoyie💗
+      </div>
+
+      <p class="mt-2 text-xs sm:text-sm text-[#5a6478] leading-relaxed">
+        ارفعي صورتكما معاً أو ابدئي بالمشهد الهادئ الجاهز، واسحبي القطع أو اضغطي على قطعتين لتبديل مكانهما حتى تكتمل الصورة.
+      </p>
+
+      <!-- Photo Source Controls -->
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+        <label
+          for="photoUploadInput"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-l from-[#1d3f8a] to-[#2c57b5] hover:brightness-105 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md cursor-pointer transition"
+        >
+          <span>📷</span>
+          <span>اختر صورتنا</span>
+        </label>
+        <input
+          id="photoUploadInput"
+          type="file"
+          accept="image/*"
+          class="hidden"
+          onchange="handlePhotoUpload(event)"
+        />
+
+        <button
+          id="useDefaultSceneBtn"
+          type="button"
+          onclick="useBuiltInMemoryScene()"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#fff0f4] hover:bg-[#ffe3eb] active:scale-95 text-[#b83b5e] border border-[#e06d8c]/30 text-xs sm:text-sm font-bold cursor-pointer transition"
+        >
+          <span>✨</span>
+          <span>مشهد الذكرى الجاهز</span>
+        </button>
+      </div>
+
+      <div id="photoStatusLabel" class="mt-2.5 text-xs font-semibold text-[#1d3f8a]">
+        المصدر الحالي: مشهد ذكرى هادئ بين وفاء ويوسف (يمكنكِ رفع صورتكما بأي وقت)
+      </div>
+    </header>
+
+    <!-- Controls & Stats Card -->
+    <section class="glass-surface rounded-3xl p-4 sm:p-5 space-y-3.5" aria-label="إعدادات اللعب والإحصائيات">
+      <!-- Difficulty Selector -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs sm:text-sm font-extrabold text-[#122759]">مستوى الصعوبة:</span>
+        <div class="inline-flex rounded-2xl bg-[#eef3fc] p-1 gap-1" role="group" aria-label="اختيار عدد قطع البازل">
+          <button
+            type="button"
+            data-grid="3"
+            onclick="setDifficulty(3)"
+            class="diff-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#1d3f8a] text-white shadow-sm"
+          >
+            3×3 (9 قطع)
+          </button>
+          <button
+            type="button"
+            data-grid="4"
+            onclick="setDifficulty(4)"
+            class="diff-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-[#1d3f8a] hover:bg-white/70"
+          >
+            4×4 (16 قطعة)
+          </button>
+          <button
+            type="button"
+            data-grid="5"
+            onclick="setDifficulty(5)"
+            class="diff-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-[#1d3f8a] hover:bg-white/70"
+          >
+            5×5 (25 قطعة)
+          </button>
+        </div>
+      </div>
+
+      <!-- Timer, Moves, and Progress Stats -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="rounded-2xl bg-[#fcfaf7] border border-[#1d3f8a]/10 py-2 px-2">
+          <div class="text-[11px] text-[#5a6478] font-semibold">الحركات</div>
+          <div id="movesCount" class="text-sm sm:text-base font-extrabold text-[#122759]">0</div>
+        </div>
+        <div class="rounded-2xl bg-[#fcfaf7] border border-[#1d3f8a]/10 py-2 px-2">
+          <div class="text-[11px] text-[#5a6478] font-semibold">الوقت</div>
+          <div id="timerDisplay" class="text-sm sm:text-base font-extrabold text-[#1d3f8a]">00:00</div>
+        </div>
+        <div class="rounded-2xl bg-[#fcfaf7] border border-[#1d3f8a]/10 py-2 px-2">
+          <div class="text-[11px] text-[#5a6478] font-semibold">القطع الصحيحة</div>
+          <div id="correctCount" class="text-sm sm:text-base font-extrabold text-[#b83b5e]">0 / 9</div>
+        </div>
+      </div>
+
+      <!-- Action Buttons: Preview & Shuffle -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          id="previewToggleBtn"
+          type="button"
+          onclick="togglePreview()"
+          class="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl bg-[#eef3fc] hover:bg-[#e1ebfc] active:scale-95 text-[#122759] text-xs sm:text-sm font-extrabold border border-[#1d3f8a]/15 cursor-pointer transition"
+        >
+          <span>👁️</span>
+          <span id="previewBtnText">معاينة الصورة</span>
+        </button>
+
+        <button
+          id="shuffleBtn"
+          type="button"
+          onclick="shuffleBoard(true)"
+          class="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl bg-gradient-to-l from-[#e06d8c] to-[#c9476c] hover:brightness-105 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer transition"
+        >
+          <span>🔀</span>
+          <span>إعادة خلط</span>
+        </button>
+      </div>
+
+      <!-- Live Feedback Banner -->
+      <div id="feedbackBanner" class="text-center text-xs sm:text-sm font-bold text-[#1d3f8a] bg-[#eef3fc]/80 rounded-2xl py-2 px-3 min-h-[36px] flex items-center justify-center">
+        اسحب أي قطعة إلى مكان آخر أو اضغط قطعتين لتبديلهما 💙
+      </div>
+    </section>
+
+    <!-- Interactive Jigsaw Board Card -->
+    <section class="glass-surface rounded-3xl p-4 sm:p-6" aria-label="لوحة البازل">
+      <div class="board-frame">
+        <div id="puzzleGrid" class="puzzle-grid"></div>
+
+        <!-- Original Image Preview Overlay -->
+        <div
+          id="previewOverlay"
+          class="hidden absolute inset-0 z-30 bg-[#122759]/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center"
+          onclick="togglePreview()"
+        >
+          <canvas id="previewCanvas" class="w-full h-full max-w-[360px] max-h-[360px] rounded-2xl shadow-2xl border-2 border-white/80 object-contain"></canvas>
+          <span class="mt-3 inline-block px-4 py-1.5 rounded-full bg-white text-[#122759] text-xs font-extrabold shadow">
+            اضغط لإغلاق المعاينة
+          </span>
+        </div>
+      </div>
+
+      <p class="mt-3 text-center text-xs text-[#5a6478]">
+        💡 القطع التي تستقر في مكانها الصحيح تُضاء بإطار أخضر خفيف وتصدر نبضة لطيفة.
+      </p>
+    </section>
+
+    <!-- Celebratory Completion Card (Shown when puzzle is solved) -->
+    <section
+      id="completionCard"
+      class="hidden glass-surface rounded-3xl p-6 sm:p-8 text-center border-2 border-[#e06d8c]/40 modal-enter space-y-4"
+      aria-live="polite"
+    >
+      <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#fff0f4] text-[#b83b5e] text-xs sm:text-sm font-extrabold">
+        <span>🎉</span>
+        <span>اكتملت الصورة بنجاح!</span>
+      </div>
+
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-[#122759]">
+        أحسنتما معاً يا يوسف ووفاء!
+      </h2>
+
+      <div class="font-english-italic text-xl sm:text-2xl font-bold text-[#c9476c]" dir="ltr">
+        My little men yoyie💗
+      </div>
+
+      <p class="text-sm sm:text-base text-[#1b2232] leading-relaxed">
+        تماماً مثل قطع هذا البازل التي اكتملت قطعة تلو الأخرى، كل لحظة تشاركها معي تكوّن أجمل ذكرى في قلبي. كل عام وأنت قريب من قلبي، والله يخليك ليا ويجمعنا سوى على طول.
+      </p>
+
+      <div id="completionSummary" class="text-xs sm:text-sm font-bold text-[#1d3f8a] bg-[#eef3fc] rounded-2xl py-2.5 px-4">
+        أنهيتما اللغز في 0 حركة و 00:00
+      </div>
+
+      <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+        <button
+          type="button"
+          onclick="triggerCelebrationBurst()"
+          class="px-5 py-2.5 rounded-2xl bg-[#fff0f4] hover:bg-[#ffe1ea] text-[#b83b5e] text-xs sm:text-sm font-extrabold border border-[#e06d8c]/30 cursor-pointer transition"
+        >
+          رشّ قلوب ونجوم 💗
+        </button>
+
+        <button
+          type="button"
+          onclick="shuffleBoard(true)"
+          class="px-5 py-2.5 rounded-2xl bg-gradient-to-l from-[#1d3f8a] to-[#2d58b8] text-white text-xs sm:text-sm font-extrabold shadow-md cursor-pointer transition"
+        >
+          العب مرة أخرى 🔄
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Puzzle State Variables
+    let gridSize = 3; // 3 -> 3x3 (9), 4 -> 4x4 (16), 5 -> 5x5 (25)
+    let pieceOrder = []; // array of original piece indices placed at each slot
+    let pieceEdges = []; // stores top, right, bottom, left tab/blank (-1, 0, 1) for each original piece
+    let selectedSlot = null; // for tap-to-swap on mobile/desktop
+    let draggedSlot = null; // for drag-and-drop
+    let moves = 0;
+    let secondsElapsed = 0;
+    let timerInterval = null;
+    let gameStarted = false;
+    let gameCompleted = false;
+    let sourceImage = null; // HTMLImageElement or HTMLCanvasElement
+
+    // Populate ambient background hearts and sparkles
+    function initAmbientBackground() {
+      const layer = document.getElementById('ambientLayer');
+      if (!layer) return;
+      const glyphs = ['💗', '💙', '✨', '🧩', '🤍'];
+
+      for (let i = 0; i < 15; i++) {
+        const span = document.createElement('span');
+        span.className = 'floating-ambient';
+        span.textContent = glyphs[i % glyphs.length];
+        span.style.left = `${(i * 6.8 + (i % 3) * 2) % 95}%`;
+        span.style.fontSize = `${14 + (i % 4) * 3}px`;
+        span.style.animationDuration = `${10 + (i % 6) * 2.2}s`;
+        span.style.animationDelay = `${(i % 7) * 1.1}s`;
+        layer.appendChild(span);
+      }
+    }
+
+    // Create a warm artistic built-in scene of Waffa & Youssef ("Yoyie") so puzzle works immediately even before uploading a photo
+    function createBuiltInMemoryCanvas() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 900;
+      const ctx = canvas.getContext('2d');
+
+      // Warm cream & soft rose background gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, 900, 900);
+      bgGrad.addColorStop(0, '#fff7f9');
+      bgGrad.addColorStop(0.55, '#fcf7ef');
+      bgGrad.addColorStop(1, '#eaf1fc');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 900, 900);
+
+      // Decorative soft circles
+      ctx.fillStyle = 'rgba(224, 109, 140, 0.14)';
+      ctx.beginPath();
+      ctx.arc(190, 210, 150, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(29, 63, 138, 0.12)';
+      ctx.beginPath();
+      ctx.arc(720, 240, 170, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mirror / Frame card in the center
+      ctx.fillStyle = '#ffffff';
+      roundRect(ctx, 135, 120, 630, 660, 44);
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = 'rgba(29, 63, 138, 0.18)';
+      ctx.stroke();
+
+      // Left figure (Youssef - calm charcoal/royal tones)
+      ctx.fillStyle = '#334155';
+      roundRect(ctx, 225, 420, 195, 290, 48);
+      ctx.fill();
+
+      // Left head & hair
+      ctx.fillStyle = '#e7bfa3';
+      ctx.beginPath();
+      ctx.arc(322, 335, 68, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#1e293b';
+      roundRect(ctx, 254, 255, 136, 58, 28);
+      ctx.fill();
+
+      // Phone silhouette held by left figure
+      ctx.fillStyle = '#122759';
+      roundRect(ctx, 355, 435, 78, 135, 18);
+      ctx.fill();
+
+      // Right figure (Waffa - soft sky/royal blue & dark shawl + straw hat)
+      ctx.fillStyle = '#7cb9f8';
+      roundRect(ctx, 470, 430, 205, 290, 48);
+      ctx.fill();
+
+      ctx.fillStyle = '#172554';
+      roundRect(ctx, 468, 345, 208, 210, 56);
+      ctx.fill();
+
+      // Straw hat
+      ctx.fillStyle = '#f3dfab';
+      ctx.beginPath();
+      ctx.ellipse(572, 305, 125, 34, -0.06, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#d4b46a';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#e8cf8e';
+      roundRect(ctx, 515, 255, 114, 48, 18);
+      ctx.fill();
+
+      // Heart & English accent banner at bottom of frame
+      ctx.fillStyle = '#fff0f4';
+      roundRect(ctx, 185, 645, 530, 96, 26);
+      ctx.fill();
+
+      ctx.fillStyle = '#c9476c';
+      ctx.font = 'italic bold 36px "Playfair Display", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('My little men yoyie💗', 450, 704);
+
+      return canvas;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // Handle photo file upload from Waffa's device
+    function handlePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          sourceImage = img;
+          document.getElementById('photoStatusLabel').textContent =
+            `تم تحميل صورتكما بنجاح (${file.name}) — جاهزة للعب!`;
+          setFeedback('تم تجهيز صورتكما كقطع بازل! ابدآ بالتركيب 💗');
+          setupPuzzleBoard(gridSize, true);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Switch back to built-in artistic scene
+    function useBuiltInMemoryScene() {
+      sourceImage = createBuiltInMemoryCanvas();
+      const input = document.getElementById('photoUploadInput');
+      if (input) input.value = '';
+      document.getElementById('photoStatusLabel').textContent =
+        'المصدر الحالي: مشهد ذكرى هادئ بين وفاء ويوسف (يمكنكِ رفع صورتكما بأي وقت)';
+      setFeedback('تم تفعيل مشهد الذكرى الجاهز ✨');
+      setupPuzzleBoard(gridSize, true);
+    }
+
+    // Generate interlocking tab/blank edges so adjacent pieces fit like a real jigsaw
+    function generateInterlockingEdges(size) {
+      const edges = Array.from({ length: size * size }, () => ({
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0
+      }));
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const idx = r * size + c;
+
+          if (r === 0) {
+            edges[idx].top = 0;
+          } else {
+            const topNeighbor = (r - 1) * size + c;
+            edges[idx].top = -edges[topNeighbor].bottom;
+          }
+
+          if (c === 0) {
+            edges[idx].left = 0;
+          } else {
+            const leftNeighbor = r * size + (c - 1);
+            edges[idx].left = -edges[leftNeighbor].right;
+          }
+
+          if (c === size - 1) {
+            edges[idx].right = 0;
+          } else {
+            edges[idx].right = Math.random() < 0.5 ? 1 : -1;
+          }
+
+          if (r === size - 1) {
+            edges[idx].bottom = 0;
+          } else {
+            edges[idx].bottom = Math.random() < 0.5 ? 1 : -1;
+          }
+        }
+      }
+
+      return edges;
+    }
+
+    // Draw a single interlocking jigsaw piece on a small canvas
+    function renderPieceCanvas(pieceIndex, size) {
+      const canvas = document.createElement('canvas');
+      const cellSize = 180;
+      const pad = Math.round(cellSize * 0.24); // room for outward tabs
+      canvas.width = cellSize + pad * 2;
+      canvas.height = cellSize + pad * 2;
+      const ctx = canvas.getContext('2d');
+
+      const row = Math.floor(pieceIndex / size);
+      const col = pieceIndex % size;
+      const edge = pieceEdges[pieceIndex];
+      const tab = cellSize * 0.19;
+
+      ctx.save();
+      ctx.translate(pad, pad);
+
+      // Trace interlocking jigsaw path
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+
+      // Top edge
+      if (edge.top === 0) {
+        ctx.lineTo(cellSize, 0);
+      } else {
+        const dir = edge.top; // -1 means tab extends upward (-y)
+        ctx.lineTo(cellSize * 0.35, 0);
+        ctx.bezierCurveTo(
+          cellSize * 0.35, dir * tab * 0.8,
+          cellSize * 0.42, dir * tab * 1.15,
+          cellSize * 0.5, dir * tab * 1.15
+        );
+        ctx.bezierCurveTo(
+          cellSize * 0.58, dir * tab * 1.15,
+          cellSize * 0.65, dir * tab * 0.8,
+          cellSize * 0.65, 0
+        );
+        ctx.lineTo(cellSize, 0);
+      }
+
+      // Right edge
+      if (edge.right === 0) {
+        ctx.lineTo(cellSize, cellSize);
+      } else {
+        const dir = edge.right; // +1 extends right (+x)
+        ctx.lineTo(cellSize, cellSize * 0.35);
+        ctx.bezierCurveTo(
+          cellSize + dir * tab * 0.8, cellSize * 0.35,
+          cellSize + dir * tab * 1.15, cellSize * 0.42,
+          cellSize + dir * tab * 1.15, cellSize * 0.5
+        );
+        ctx.bezierCurveTo(
+          cellSize + dir * tab * 1.15, cellSize * 0.58,
+          cellSize + dir * tab * 0.8, cellSize * 0.65,
+          cellSize, cellSize * 0.65
+        );
+        ctx.lineTo(cellSize, cellSize);
+      }
+
+      // Bottom edge
+      if (edge.bottom === 0) {
+        ctx.lineTo(0, cellSize);
+      } else {
+        const dir = edge.bottom; // +1 extends down (+y)
+        ctx.lineTo(cellSize * 0.65, cellSize);
+        ctx.bezierCurveTo(
+          cellSize * 0.65, cellSize + dir * tab * 0.8,
+          cellSize * 0.58, cellSize + dir * tab * 1.15,
+          cellSize * 0.5, cellSize + dir * tab * 1.15
+        );
+        ctx.bezierCurveTo(
+          cellSize * 0.42, cellSize + dir * tab * 1.15,
+          cellSize * 0.35, cellSize + dir * tab * 0.8,
+          cellSize * 0.35, cellSize
+        );
+        ctx.lineTo(0, cellSize);
+      }
+
+      // Left edge
+      if (edge.left === 0) {
+        ctx.lineTo(0, 0);
+      } else {
+        const dir = edge.left; // -1 extends left (-x)
+        ctx.lineTo(0, cellSize * 0.65);
+        ctx.bezierCurveTo(
+          dir * tab * 0.8, cellSize * 0.65,
+          dir * tab * 1.15, cellSize * 0.58,
+          dir * tab * 1.15, cellSize * 0.5
+        );
+        ctx.bezierCurveTo(
+          dir * tab * 1.15, cellSize * 0.42,
+          dir * tab * 0.8, cellSize * 0.35,
+          0, cellSize * 0.35
+        );
+        ctx.lineTo(0, 0);
+      }
+
+      ctx.closePath();
+      ctx.clip();
+
+      // Crop square region from source image (including tab bleed)
+      const imgW = sourceImage.naturalWidth || sourceImage.width;
+      const imgH = sourceImage.naturalHeight || sourceImage.height;
+      const side = Math.min(imgW, imgH);
+      const cropX = (imgW - side) / 2;
+      const cropY = (imgH - side) / 2;
+
+      const srcCell = side / size;
+      const bleedRatio = pad / cellSize;
+      const srcX = cropX + (col - bleedRatio) * srcCell;
+      const srcY = cropY + (row - bleedRatio) * srcCell;
+      const srcW = srcCell * (1 + bleedRatio * 2);
+      const srcH = srcCell * (1 + bleedRatio * 2);
+
+      ctx.drawImage(sourceImage, srcX, srcY, srcW, srcH, -pad, -pad, canvas.width, canvas.height);
+
+      // Subtle bevel/outline along piece border
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.stroke();
+
+      ctx.restore();
+      return canvas;
+    }
+
+    // Update preview canvas with full square image
+    function updatePreviewCanvas() {
+      const pCanvas = document.getElementById('previewCanvas');
+      if (!pCanvas || !sourceImage) return;
+      pCanvas.width = 600;
+      pCanvas.height = 600;
+      const ctx = pCanvas.getContext('2d');
+      const imgW = sourceImage.naturalWidth || sourceImage.width;
+      const imgH = sourceImage.naturalHeight || sourceImage.height;
+      const side = Math.min(imgW, imgH);
+      const sx = (imgW - side) / 2;
+      const sy = (imgH - side) / 2;
+      ctx.clearRect(0, 0, 600, 600);
+      ctx.drawImage(sourceImage, sx, sy, side, side, 0, 0, 600, 600);
+    }
+
+    // Setup and optionally shuffle board
+    function setupPuzzleBoard(size, shouldShuffle = true) {
+      gridSize = size;
+      const total = size * size;
+      pieceEdges = generateInterlockingEdges(size);
+      pieceOrder = Array.from({ length: total }, (_, idx) => idx);
+
+      if (shouldShuffle) {
+        // Fisher-Yates shuffle ensuring not already solved
+        do {
+          for (let i = total - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pieceOrder[i], pieceOrder[j]] = [pieceOrder[j], pieceOrder[i]];
+          }
+        } while (isSolved());
+      }
+
+      selectedSlot = null;
+      draggedSlot = null;
+      moves = 0;
+      secondsElapsed = 0;
+      gameStarted = false;
+      gameCompleted = false;
+      stopTimer();
+
+      document.getElementById('movesCount').textContent = '0';
+      document.getElementById('timerDisplay').textContent = '00:00';
+      document.getElementById('completionCard').classList.add('hidden');
+      updatePreviewCanvas();
+      renderBoard();
+      updateStats();
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById('puzzleGrid');
+      grid.innerHTML = '';
+      grid.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+      grid.style.gridTemplateRows = `repeat(${gridSize}, 1fr)`;
+
+      const padPercent = 24; // visual overflow so interlocking tabs show cleanly
+
+      pieceOrder.forEach((pieceIdx, slotIdx) => {
+        const slot = document.createElement('div');
+        slot.className = 'puzzle-slot';
+        slot.dataset.slot = slotIdx;
+
+        // Drag and drop target handlers on slot
+        slot.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          const pieceEl = slot.querySelector('.puzzle-piece');
+          if (pieceEl) pieceEl.classList.add('drag-over');
+        });
+
+        slot.addEventListener('dragleave', () => {
+          const pieceEl = slot.querySelector('.puzzle-piece');
+          if (pieceEl) pieceEl.classList.remove('drag-over');
+        });
+
+        slot.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const pieceEl = slot.querySelector('.puzzle-piece');
+          if (pieceEl) pieceEl.classList.remove('drag-over');
+          if (draggedSlot !== null && draggedSlot !== slotIdx) {
+            swapSlots(draggedSlot, slotIdx);
+          }
+          draggedSlot = null;
+        });
+
+        const pieceEl = document.createElement('div');
+        pieceEl.className = 'puzzle-piece';
+        pieceEl.draggable = true;
+        pieceEl.dataset.slot = slotIdx;
+
+        if (pieceIdx === slotIdx) {
+          pieceEl.classList.add('locked');
+        }
+        if (selectedSlot === slotIdx) {
+          pieceEl.classList.add('selected');
+        }
+
+        const pieceCanvas = renderPieceCanvas(pieceIdx, gridSize);
+        pieceCanvas.style.width = `${100 + padPercent * 2}%`;
+        pieceCanvas.style.height = `${100 + padPercent * 2}%`;
+        pieceCanvas.style.marginLeft = `-${padPercent}%`;
+        pieceCanvas.style.marginTop = `-${padPercent}%`;
+        pieceEl.appendChild(pieceCanvas);
+
+        pieceEl.addEventListener('dragstart', () => {
+          if (gameCompleted) return;
+          draggedSlot = slotIdx;
+          selectedSlot = null;
+          startTimerIfNeeded();
+        });
+
+        pieceEl.addEventListener('dragend', () => {
+          draggedSlot = null;
+          document.querySelectorAll('.puzzle-piece.drag-over').forEach((el) => {
+            el.classList.remove('drag-over');
+          });
+        });
+
+        // Tap-to-swap for easy mobile and mouse interaction
+        pieceEl.addEventListener('click', () => {
+          if (gameCompleted) return;
+          startTimerIfNeeded();
+
+          if (selectedSlot === null) {
+            selectedSlot = slotIdx;
+            renderBoard();
+            setFeedback('اختر قطعة ثانية لتبديل مكانها مع هذه القطعة');
+          } else if (selectedSlot === slotIdx) {
+            selectedSlot = null;
+            renderBoard();
+            setFeedback('تم إلغاء التحديد');
+          } else {
+            const first = selectedSlot;
+            selectedSlot = null;
+            swapSlots(first, slotIdx);
+          }
+        });
+
+        slot.appendChild(pieceEl);
+        grid.appendChild(slot);
+      });
+    }
+
+    function swapSlots(slotA, slotB) {
+      if (slotA === slotB || gameCompleted) return;
+      const temp = pieceOrder[slotA];
+      pieceOrder[slotA] = pieceOrder[slotB];
+      pieceOrder[slotB] = temp;
+
+      moves += 1;
+      document.getElementById('movesCount').textContent = String(moves);
+
+      renderBoard();
+      updateStats();
+
+      // Highlight snap if either swapped piece landed in its home slot
+      if (pieceOrder[slotB] === slotB || pieceOrder[slotA] === slotA) {
+        const targetSlot = pieceOrder[slotB] === slotB ? slotB : slotA;
+        const pieceNode = document.querySelector(`.puzzle-piece[data-slot="${targetSlot}"]`);
+        if (pieceNode) {
+          pieceNode.classList.add('snap-anim');
+          setTimeout(() => pieceNode.classList.remove('snap-anim'), 350);
+        }
+        setFeedback('قطعة في مكانها الصحيح! ✨');
+      } else {
+        setFeedback('تم التبديل — استمرّا معاً 💙');
+      }
+
+      if (isSolved()) {
+        handlePuzzleSolved();
+      }
+    }
+
+    function isSolved() {
+      return pieceOrder.every((val, idx) => val === idx);
+    }
+
+    function updateStats() {
+      const total = gridSize * gridSize;
+      const correct = pieceOrder.filter((val, idx) => val === idx).length;
+      document.getElementById('correctCount').textContent = `${correct} / ${total}`;
+    }
+
+    function handlePuzzleSolved() {
+      gameCompleted = true;
+      stopTimer();
+      setFeedback('مبروك! اكتملت الصورة بالكامل يا يوسف ووفاء 💗');
+
+      const summaryEl = document.getElementById('completionSummary');
+      if (summaryEl) {
+        summaryEl.textContent = `أنهيتما اللغز (${gridSize}×${gridSize}) في ${moves} حركة و ${formatTime(secondsElapsed)} 💗`;
+      }
+
+      const completionCard = document.getElementById('completionCard');
+      if (completionCard) {
+        completionCard.classList.remove('hidden');
+        completionCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      triggerCelebrationBurst();
+    }
+
+    // Difficulty button handler
+    function setDifficulty(size) {
+      document.querySelectorAll('.diff-btn').forEach((btn) => {
+        const isCurrent = Number(btn.dataset.grid) === size;
+        if (isCurrent) {
+          btn.className = 'diff-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-[#1d3f8a] text-white shadow-sm';
+        } else {
+          btn.className = 'diff-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-[#1d3f8a] hover:bg-white/70';
+        }
+      });
+      setFeedback(`تم تغيير البازل إلى ${size}×${size} (${size * size} قطعة)`);
+      setupPuzzleBoard(size, true);
+    }
+
+    // Shuffle button handler
+    function shuffleBoard(showMsg = false) {
+      setupPuzzleBoard(gridSize, true);
+      if (showMsg) {
+        setFeedback('تم خلط القطع من جديد — حظاً موفقاً! 🔀');
+      }
+    }
+
+    // Preview overlay toggle
+    function togglePreview() {
+      const overlay = document.getElementById('previewOverlay');
+      const btnText = document.getElementById('previewBtnText');
+      if (!overlay) return;
+
+      updatePreviewCanvas();
+      const willShow = overlay.classList.contains('hidden');
+      overlay.classList.toggle('hidden', !willShow);
+      if (btnText) {
+        btnText.textContent = willShow ? 'إخفاء المعاينة' : 'معاينة الصورة';
+      }
+    }
+
+    function setFeedback(message) {
+      const banner = document.getElementById('feedbackBanner');
+      if (banner) banner.textContent = message;
+    }
+
+    // Timer helpers
+    function startTimerIfNeeded() {
+      if (gameStarted || gameCompleted) return;
+      gameStarted = true;
+      timerInterval = setInterval(() => {
+        secondsElapsed += 1;
+        document.getElementById('timerDisplay').textContent = formatTime(secondsElapsed);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function formatTime(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    // Celebratory hearts and sparkles burst
+    function triggerCelebrationBurst() {
+      const layer = document.getElementById('celebrationLayer');
+      if (!layer) return;
+      layer.innerHTML = '';
+
+      const items = ['💗', '💖', '💙', '✨', '🎉', '🤍'];
+      const count = 28;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'burst-particle';
+        el.textContent = items[i % items.length];
+        el.style.fontSize = `${18 + Math.random() * 14}px`;
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+        const dist = 100 + Math.random() * 170;
+        el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--ty', `${Math.sin(angle) * dist - 40}px`);
+        el.style.setProperty('--sc', `${1.1 + Math.random() * 0.5}`);
+        el.style.setProperty('--rot', `${(Math.random() - 0.5) * 70}deg`);
+        el.style.setProperty('--dur', `${1.2 + Math.random() * 0.7}s`);
+
+        layer.appendChild(el);
+      }
+
+      setTimeout(() => {
+        if (layer) layer.innerHTML = '';
+      }, 2200);
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      initAmbientBackground();
+      sourceImage = createBuiltInMemoryCanvas();
+      setupPuzzleBoard(3, true);
+    });
+  </script>
+</body>
+</html>
