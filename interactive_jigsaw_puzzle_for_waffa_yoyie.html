@@ -120,9 +120,8 @@
     /* Puzzle Board Container */
     .board-frame {
       position: relative;
-      width: 100%;
       aspect-ratio: 1 / 1;
-      max-width: 440px;
+      width: 100%;
       margin: 0 auto;
       border-radius: 22px;
       overflow: hidden;
@@ -137,11 +136,17 @@
       position: relative;
       width: 100%;
       height: 100%;
+      min-width: 0;
+      min-height: 0;
       display: grid;
+      direction: ltr;
+      overflow: hidden;
     }
 
     .puzzle-slot {
       position: relative;
+      min-width: 0;
+      min-height: 0;
       border: 1px dashed rgba(29, 63, 138, 0.15);
       display: flex;
       align-items: center;
@@ -153,6 +158,8 @@
       position: relative;
       width: 100%;
       height: 100%;
+      min-width: 0;
+      min-height: 0;
       cursor: grab;
       transition: transform 0.18s ease, filter 0.2s ease, box-shadow 0.2s ease;
       z-index: 2;
@@ -225,7 +232,7 @@
   <!-- Celebratory Burst Layer -->
   <div id="celebrationLayer" class="celebration-layer" aria-hidden="true"></div>
 
-  <div class="relative z-10 max-w-xl mx-auto space-y-4">
+  <div class="relative z-10 max-w-4xl mx-auto space-y-4">
     <!-- Top Brand & Greeting Banner -->
     <header class="glass-surface rounded-3xl p-5 sm:p-6 text-center">
       <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#fff0f4] text-[#b83b5e] text-xs sm:text-sm font-bold mb-2">
@@ -809,8 +816,10 @@
     function renderBoard() {
       const grid = document.getElementById('puzzleGrid');
       grid.innerHTML = '';
-      grid.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
-      grid.style.gridTemplateRows = `repeat(${gridSize}, 1fr)`;
+      // minmax(0, 1fr) prevents canvas intrinsic dimensions from expanding
+      // the grid tracks and pushing the bottom row outside the square board.
+      grid.style.gridTemplateColumns = `repeat(${gridSize}, minmax(0, 1fr))`;
+      grid.style.gridTemplateRows = `repeat(${gridSize}, minmax(0, 1fr))`;
 
       const padPercent = 24; // visual overflow so interlocking tabs show cleanly
 
@@ -854,10 +863,15 @@
         }
 
         const pieceCanvas = renderPieceCanvas(pieceIdx, gridSize);
+        // Position the oversized canvas inside the piece without letting its
+        // intrinsic size affect the CSS grid's row/column calculations.
+        pieceCanvas.style.position = 'absolute';
+        pieceCanvas.style.maxWidth = 'none';
         pieceCanvas.style.width = `${100 + padPercent * 2}%`;
         pieceCanvas.style.height = `${100 + padPercent * 2}%`;
-        pieceCanvas.style.marginLeft = `-${padPercent}%`;
-        pieceCanvas.style.marginTop = `-${padPercent}%`;
+        pieceCanvas.style.left = `-${padPercent}%`;
+        pieceCanvas.style.top = `-${padPercent}%`;
+        pieceCanvas.style.margin = '0';
         pieceEl.appendChild(pieceCanvas);
 
         pieceEl.addEventListener('dragstart', () => {
